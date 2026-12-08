@@ -33,7 +33,7 @@ export function createParserRequest(options: ILinkParserOptions) {
 
   return async (url: string | URL, init: RequestInit = {}): Promise<Response> => {
     signal?.throwIfAborted();
-    const response = await fetch(httpUrl(String(url)), {
+    const response = await (options.fetch ?? globalThis.fetch)(httpUrl(String(url)), {
       ...init,
       ...(signal ? { signal } : {}),
     });
