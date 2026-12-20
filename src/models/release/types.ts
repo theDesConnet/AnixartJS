@@ -377,6 +377,30 @@ export interface IFilterRequest {
   age_ratings?: number[];
 }
 
+/** Событие телеметрии воспроизведения. */
+export interface IEpisodeTelemetryEventRequest {
+  release_id: number;
+  source_id: number;
+  position: number;
+
+  stage: string;
+  outcome: string;
+
+  host: string | null;
+  stream_host: string | null;
+
+  http_status: number;
+  error_class: string | null;
+
+  after_refresh: boolean;
+  client_ts: number;
+}
+
+/** Пакет событий телеметрии воспроизведения. */
+export interface IEpisodeTelemetryBatchRequest {
+  events: IEpisodeTelemetryEventRequest[];
+}
+
 /** Одна серия, выбранная методом API. */
 export interface IEpisodeTargetResponse extends IResponse<EpisodeDownloadTargetResult> {
   episode: IEpisode;

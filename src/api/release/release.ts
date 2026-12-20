@@ -12,6 +12,7 @@ import { Anixart } from "../../core/anixartClient";
 import {
   BookmarkType,
   IBadge,
+  IEpisodeTelemetryBatchRequest,
   IPageableResponse,
   IReleaseResponse,
   IReleaseVote,
@@ -387,6 +388,48 @@ export class Release {
         path: `/release/${releaseId}/badges/${page}`,
         method: "GET",
         auth: { type: "Anixart" },
+        ...options,
+      })
+    ).data;
+  }
+
+  /**
+   * Отправить пакет событий телеметрии воспроизведения.
+   *
+   * Токен клиента передаётся в query, если задан.
+   *
+   * @param data - Пакет событий телеметрии.
+   * @param options - Параметры запроса: таймаут, сигнал отмены,
+   * версия API и обработка ошибок.
+   * @returns Ответ API — {@link IResponse}.
+   *
+   * @remarks
+   * Телеметрия отправляется только при явном вызове метода.
+   *
+   * @example
+   * import { Anixart } from "anixartjs";
+   *
+   * const client = new Anixart({ token: "YOUR_ANIXART_TOKEN" });
+   *
+   * const result = await client.endpoints.episode.telemetry(
+   *   { events },
+   *   { timeoutMs: 15_000 },
+   * );
+   * console.log(result.code);
+   */
+  public async telemetry(
+    data: IEpisodeTelemetryBatchRequest,
+    options: IRequestOptions = {},
+  ): Promise<IResponse> {
+    return (
+      await this._client.http.request<IResponse>({
+        path: "/episode/telemetry",
+        method: "POST",
+        auth: { type: "Anixart" },
+        body: {
+          type: "JSON",
+          data,
+        },
         ...options,
       })
     ).data;
