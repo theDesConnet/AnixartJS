@@ -19,6 +19,7 @@
 TypeScript-библиотека для работы с API Anixart в Node.js
 
 [![npm](https://img.shields.io/npm/v/anixartjs?style=flat-square)](https://www.npmjs.com/package/anixartjs)
+[![jsdelivr](https://data.jsdelivr.com/v1/package/npm/anixartjs/badge)](https://www.jsdelivr.com/package/npm/anixartjs)
 [![license](https://img.shields.io/github/license/theDesConnet/AnixartJS?style=flat-square)](LICENSE)
 [![language](https://img.shields.io/github/languages/top/theDesConnet/AnixartJS?style=flat-square)](https://github.com/theDesConnet/AnixartJS)
 [![issues](https://img.shields.io/github/issues/theDesConnet/AnixartJS?style=flat-square)](https://github.com/theDesConnet/AnixartJS/issues)
