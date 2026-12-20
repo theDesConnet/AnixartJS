@@ -12,7 +12,7 @@ export enum CommonResult {
   Ok = 0,
   UnexpectedError = 1,
   Unauthorized = 401,
-  InvalidUserAgent = 402,
+  Banned = 402,
   PermBan = 403,
 }
 

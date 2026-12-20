@@ -40,3 +40,6 @@ export * from './search/types';
 
 export * from './report/types';
 export * from './report/enums';
+
+export * from './recap/types';
+export * from './recap/enums';

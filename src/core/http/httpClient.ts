@@ -167,7 +167,7 @@ export class HttpClient {
 
     if (String(responseData).trim() == "") {
       throw new HttpError(
-        "Endpoint does not exists",
+        "Endpoint not found or returned an empty response",
         response.status,
         responseData,
       );

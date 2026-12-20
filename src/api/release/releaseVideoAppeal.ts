@@ -19,7 +19,7 @@ import {
 } from "../../models";
 
 export class ReleaseVideoAppeal {
-  public constructor(private readonly _client: Anixart) {}
+  public constructor(private readonly _client: Anixart) { }
 
   /**
    * Отправить заявку на добавление видео к релизу.
@@ -146,6 +146,33 @@ export class ReleaseVideoAppeal {
         method: "POST",
         auth: { type: "Anixart" },
         resultEnum: ReleaseVideoAppealResult,
+        ...options,
+      })
+    ).data;
+  }
+
+  /**
+   * Получить последние видео, на которые пользователь подавал жалобы.
+   *
+   * @param options - Параметры запроса: таймаут, сигнал отмены, версия API и обработка ошибок.
+   * @returns Список видео — {@link IPageableResponse}.
+   *
+   * @example
+   * import { Anixart } from "anixartjs";
+   *
+   * const client = new Anixart({ token: "YOUR_ANIXART_TOKEN" });
+   *
+   * const result = await client.endpoints.releaseVideoAppeal.last();
+   * console.log(result);
+   */
+  public async last(
+    options: IRequestOptions = {},
+  ): Promise<IPageableResponse<IReleaseVideo>> {
+    return (
+      await this._client.http.request<IPageableResponse<IReleaseVideo>>({
+        path: "/video/appeal/profile/last",
+        method: "GET",
+        auth: { type: "Anixart" },
         ...options,
       })
     ).data;

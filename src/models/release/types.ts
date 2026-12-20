@@ -54,7 +54,7 @@ export interface IRelease {
   episodes_total: number;
   episodes_released: number;
 
-  favorite_count: number;
+  favorites_count: number;
 
   genres: string;
   grade: number;
@@ -139,6 +139,8 @@ export interface IRelease {
 
   creation_date: number;
   last_update_date: number;
+  last_view_episode_name?: string | null;
+  last_view_episode_type_name?: string | null;
 
   your_vote: number;
   my_vote: number;
@@ -418,7 +420,7 @@ export interface IReleaseVideoResponse extends IResponse<ReleaseVideoResult> {
   can_appeal: boolean;
   last_videos: IReleaseVideo[];
   release: IRelease;
-  streaming_platforms: IReleaseStreamingPlatform;
+  streaming_platforms: IReleaseStreamingPlatform[];
 }
 
 /** Категории, доступные при добавлении видео. */

@@ -95,6 +95,9 @@ export interface ISignUpResponse extends IResponse<SignUpResult> {
   codeTimestampExpires: number;
   hash: string;
   suggested_logins: string[];
+
+  code_length?: number | null;
+  code_time_left?: number | null;
 }
 
 /** Профиль и токен после подтверждения регистрации. */
@@ -126,34 +129,42 @@ export interface IOAuthSignInResponse<
   codeTimestampExpires: number;
   suggested_logins: string[];
   hash: string;
+
+  code_length?: number | null;
+  code_time_left?: number | null;
 }
 
 /** Срок действия после повторной отправки кода регистрации. */
-export interface IResendResponse extends ITimestampResponse<ResendResult> {}
+export interface IResendResponse extends ITimestampResponse<ResendResult> { }
 
 /** Данные для подтверждения восстановления пароля. */
 export interface IRestoreResponse extends IResponse<RestoreResult> {
   hash: string;
   codeTimestampExpires: number;
+
+  code_length?: number | null;
+  code_time_left?: number | null;
 }
 
 /** Срок действия после повторной отправки кода восстановления. */
-export interface IRestoreResendResponse extends ITimestampResponse<RestoreResendResult> {}
+export interface IRestoreResendResponse extends ITimestampResponse<RestoreResendResult> { }
 
 /** Профиль и токен после восстановления пароля. */
-export interface IRestoreVerifyResponse extends IAuthProfileResponse<RestoreVerifyResult> {}
+export interface IRestoreVerifyResponse extends IAuthProfileResponse<RestoreVerifyResult> {
+  attempts_left?: number | null;
+}
 
 /** Результат входа по логину и паролю. */
-export interface ISignInResponse extends IAuthProfileResponse<SignInResult> {}
+export interface ISignInResponse extends IAuthProfileResponse<SignInResult> { }
 
 /** Результат входа через Google. */
-export interface IGoogleResponse extends IOAuthSignInResponse<GoogleResult> {}
+export interface IGoogleResponse extends IOAuthSignInResponse<GoogleResult> { }
 
 /** Результат входа через Telegram. */
-export interface ITelegramResponse extends IOAuthSignInResponse<TelegramResult> {}
+export interface ITelegramResponse extends IOAuthSignInResponse<TelegramResult> { }
 
 /** Результат входа через VK. */
-export interface IVkResponse extends IOAuthSignInResponse<VkResult> {}
+export interface IVkResponse extends IOAuthSignInResponse<VkResult> { }
 
 /** Результат входа через Яндекс с почтой пользователя. */
 export interface IYandexResponse extends IOAuthSignInResponse<YandexResult> {

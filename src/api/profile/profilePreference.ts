@@ -164,9 +164,7 @@ export class ProfilePreference {
    */
   public async changeEmail(
     data: IChangeEmailRequest,
-    options: IRequestOptions = {
-      apiVersion: 2,
-    },
+    options: IRequestOptions = {},
   ): Promise<IChangeEmailResponse> {
     return (
       await this._client.http.request<IChangeEmailResponse>({
@@ -178,6 +176,7 @@ export class ProfilePreference {
           type: "URL-Encoded",
           data: { ...data },
         },
+        apiVersion: 2,
         ...options,
       })
     ).data;

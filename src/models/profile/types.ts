@@ -26,7 +26,7 @@ import {
 } from "../";
 
 /** Полный профиль, включая статистику и настройки видимости. */
-export interface IProfile {
+export interface IProfile extends Omit<ITheme, "id" | "name"> {
   id: number;
   login: string;
   avatar: string;
@@ -38,12 +38,18 @@ export interface IProfile {
   badge_count?: number;
   badges_preview?: IBadge[];
 
+  badge_id?: number | null;
+  badge_name?: string | null;
+  badge_type?: number | null;
+  badge_url?: string | null;
+
   history: IRelease[];
   votes: IRelease[];
   roles: IRole[];
 
   last_activity_time: number;
   register_date: number;
+  added_date?: number | null;
 
   vk_page: string;
   tg_page: string;
@@ -116,26 +122,6 @@ export interface IProfile {
   preferred_audiences: IPreferredType[] | null;
   preferred_themes: IPreferredType[] | null;
 
-  theme_enabled: boolean;
-
-  theme_gradient_start_color: string | null;
-  theme_gradient_end_color: string | null;
-  theme_gradient_angle: string | null;
-
-  theme_icon_res_name: string | null;
-  theme_icon_url: string | null;
-  theme_icon_color: string | null;
-  theme_icon_alpha: number | null;
-  theme_icon_density: string | null;
-  theme_icon_size: string | null;
-
-  theme_animation_enabled: boolean;
-  theme_animation_speed: string | null;
-
-  theme_background_url: string | null;
-  theme_background_mode: string | null;
-  theme_background_alpha: number | null;
-
   deletion_requested_at: number;
   deletion_delete_at: number;
 
@@ -146,6 +132,7 @@ export interface IProfile {
   is_stats_hidden: boolean;
   is_counts_hidden: boolean;
   is_social_hidden: boolean;
+  is_social?: boolean;
   is_friend_requests_disallowed: boolean;
   is_online: boolean;
 }
@@ -438,7 +425,7 @@ export interface IProfilePreferenceResponse extends IResponse {
   is_change_login_banned: boolean;
   is_google_bound: boolean;
   is_incognito: boolean;
-  is_login_changed: boolean;
+  is_login_changed?: boolean;
   is_telegram_bound: boolean;
   is_vk_bound: boolean;
   is_yandex_bound: boolean;

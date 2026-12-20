@@ -42,15 +42,14 @@ export class Related {
   public async get(
     relaredId: number,
     page: number = 0,
-    options: IRequestOptions = {
-      apiVersion: 2,
-    },
+    options: IRequestOptions = {},
   ): Promise<IPageableResponse<IRelease>> {
     return (
       await this._client.http.request<IPageableResponse<IRelease>>({
         path: `/related/${relaredId}/${page}`,
         method: "GET",
         auth: { type: "Anixart" },
+        apiVersion: 2,
         ...options,
       })
     ).data;

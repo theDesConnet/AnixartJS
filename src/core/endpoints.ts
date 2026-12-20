@@ -51,6 +51,7 @@ import { Report } from "../api/report";
 import { Search } from "../api/search";
 import { Type } from "../api/type";
 import { Achievement } from "../api/achievement";
+import { Recap } from "../api/recap";
 
 /** Разделы API используют один клиент и его текущие токен и адрес сервера. */
 export class Endpoints {
@@ -92,6 +93,7 @@ export class Endpoints {
   public readonly releaseVideo: ReleaseVideo;
   public readonly releaseVideoAppeal: ReleaseVideoAppeal;
   public readonly releaseVideoFavorite: ReleaseVideoFavorite;
+  public readonly recap: Recap;
   public readonly schedule: Schedule;
   public readonly report: Report;
   public readonly search: Search;
@@ -136,6 +138,7 @@ export class Endpoints {
     this.releaseVideo = new ReleaseVideo(client);
     this.releaseVideoAppeal = new ReleaseVideoAppeal(client);
     this.releaseVideoFavorite = new ReleaseVideoFavorite(client);
+    this.recap = new Recap(client);
     this.schedule = new Schedule(client);
     this.report = new Report(client);
     this.search = new Search(client);

@@ -90,3 +90,10 @@ export enum ChannelDeleteResult {
   ChannelNotFound = 2,
   ChannelNotOwned = 3,
 }
+
+/** Результат изменения настроек уведомлений канала. */
+export enum ChannelNotificationsResult {
+  Success = 0,
+  ChannelNotFound = 2,
+  SubscriptionNotExists = 3,
+}

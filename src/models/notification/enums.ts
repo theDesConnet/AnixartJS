@@ -13,7 +13,7 @@ export enum DeleteNotificationType {
   CollectionComment = "collectionComment",
   Episode = "episode",
   Friend = "friend",
-  Article = "article/delete",
+  Article = "article",
   MyArticleComment = "my/article/comment",
   MyCollectionComment = "my/collection/comment",
   RelatedRelease = "related/release",

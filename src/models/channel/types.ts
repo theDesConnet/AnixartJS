@@ -11,6 +11,7 @@ import {
   BlogCreateResult,
   ChannelBlockResult,
   ChannelCreateEditResult,
+  ChannelNotificationsResult,
   ChannelProfilePermission,
   ChannelResult,
   ChannelsFilterSort,
@@ -46,6 +47,7 @@ export interface IChannel {
 
   is_blog: boolean;
   is_commenting_enabled: boolean;
+  is_notifications_enabled?: boolean | null;
   is_article_suggestion_enabled: boolean;
 
   is_episode_channel_widget_enabled: boolean;
@@ -219,4 +221,11 @@ export interface IEditorChannelsResponse extends IResponse {
 /** Количество подписок пользователя. */
 export interface ISubscriptionCountResponse extends IResponse {
   subscription_count: number;
+}
+
+/** Состояние уведомлений канала. */
+export interface IChannelNotificationsResponse
+  extends IResponse<ChannelNotificationsResult> {
+  is_article_notifications_enabled: boolean;
+  is_notifications_enabled: boolean;
 }

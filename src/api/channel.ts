@@ -7,7 +7,7 @@
  * ╚══════════════════════════════════════════════════╝
  */
 
-import { ChannelDeleteResult, CommonResult } from "../models";
+import { ChannelDeleteResult, CommonResult, IChannelNotificationsResponse } from "../models";
 import type { IRequestOptions } from "../core/http/httpTypes";
 import { Anixart } from "../core/anixartClient";
 import {
@@ -1216,6 +1216,87 @@ export class Channel {
         method: "POST",
         auth: { type: "Anixart", required: true },
         resultEnum: ChannelDeleteResult,
+        ...options,
+      })
+    ).data;
+  }
+
+  /**
+   * Включить уведомления канала.
+   *
+   * @param channelId - Идентификатор канала.
+   * @param options - Параметры запроса.
+   * @returns Состояние уведомлений — {@link IChannelNotificationsResponse}.
+   *
+   * @example
+   * const result = await client.endpoints.channel.enableNotifications(123);
+   * console.log(result);
+   */
+  public async enableNotifications(
+    channelId: number,
+    options: IRequestOptions = {},
+  ): Promise<IChannelNotificationsResponse> {
+    return (
+      await this._client.http.request<IChannelNotificationsResponse>({
+        path: `/channel/notifications/enable/${channelId}`,
+        method: "POST",
+        auth: { type: "Anixart" },
+        ...options,
+      })
+    ).data;
+  }
+
+  /**
+   * Отключить уведомления канала.
+   *
+   * @param channelId - Идентификатор канала.
+   * @param options - Параметры запроса.
+   * @returns Состояние уведомлений — {@link IChannelNotificationsResponse}.
+   *
+   * @example
+   * const result = await client.endpoints.channel.disableNotifications(123);
+   * console.log(result);
+   */
+  public async disableNotifications(
+    channelId: number,
+    options: IRequestOptions = {},
+  ): Promise<IChannelNotificationsResponse> {
+    return (
+      await this._client.http.request<IChannelNotificationsResponse>({
+        path: `/channel/notifications/disable/${channelId}`,
+        method: "POST",
+        auth: { type: "Anixart" },
+        ...options,
+      })
+    ).data;
+  }
+
+/**
+ * Получить список каналов с отключёнными уведомлениями.
+ *
+ * @param afterTitle - Название последнего канала предыдущей выборки.
+ * @param afterId - Идентификатор последнего канала предыдущей выборки.
+ * @param options - Параметры запроса.
+ * @returns Список каналов с отключёнными уведомлениями.
+ *
+ * @example
+ * const result = await client.endpoints.channel.notificationsDisabled();
+ * console.log(result);
+ */
+  public async notificationsDisabled(
+    afterTitle?: string,
+    afterId?: number,
+    options: IRequestOptions = {},
+  ): Promise<IResponse> {
+    return (
+      await this._client.http.request<IResponse>({
+        path: "/channel/notifications/disabled",
+        method: "GET",
+        auth: { type: "Anixart" },
+        query: {
+          after_title: afterTitle,
+          after_id: afterId,
+        },
         ...options,
       })
     ).data;

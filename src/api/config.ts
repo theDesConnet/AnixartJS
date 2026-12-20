@@ -11,6 +11,7 @@ import type { IRequestOptions } from "../core/http/httpTypes";
 import { Anixart } from "../core/anixartClient";
 import {
   IAnixPlayerConfigResponse,
+  IBulletinsResponse,
   IConfigUrlsResponse,
   IToggleResponse,
 } from "../models";
@@ -131,6 +132,53 @@ export class Config {
     return (
       await this._client.http.request<IConfigUrlsResponse>({
         path: "/config/urls",
+        method: "GET",
+        auth: { type: "Anixart" },
+        query: {
+          version_code: versionCode,
+          is_beta: beta ?? false,
+        },
+        ...options,
+      })
+    ).data;
+  }
+
+    /**
+   * Получить список объявлений приложения.
+   *
+   * Токен клиента передаётся в query, если задан.
+   *
+   * @param versionCode - Числовой код сборки приложения, не строка версии.
+   * @param beta - Использовать настройки бета-версии. Необязательный параметр.
+   * @param options - Параметры запроса: таймаут, сигнал отмены, версия API и обработка ошибок.
+   * @returns Список объявлений и интервал их обновления — {@link IBulletinsResponse}.
+   *
+   * @remarks
+   * Необязательные аргументы пропущены через `undefined`, чтобы передать `options` последним.
+   * Отображение, скрытие и проверка срока действия объявлений выполняются на стороне клиента.
+   *
+   * @example
+   * import { Anixart } from "anixartjs";
+   *
+   * const client = new Anixart({ token: "YOUR_ANIXART_TOKEN" });
+   *
+   * const versionCode = 26090418;
+   *
+   * const result = await client.endpoints.config.bulletins(
+   *   versionCode,
+   *   undefined,
+   *   { timeoutMs: 15_000 },
+   * );
+   * console.log(result);
+   */
+  public async bulletins(
+    versionCode: number,
+    beta?: boolean,
+    options: IRequestOptions = {},
+  ): Promise<IBulletinsResponse> {
+    return (
+      await this._client.http.request<IBulletinsResponse>({
+        path: "/config/bulletins",
         method: "GET",
         auth: { type: "Anixart" },
         query: {
