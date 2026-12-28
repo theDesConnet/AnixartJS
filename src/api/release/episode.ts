@@ -13,7 +13,9 @@ import {
   EpisodeDownloadTargetResult,
   IDubbersResponse,
   IEpisodeResponse,
+  IEpisodeStoryboardResponse,
   IEpisodeTargetResponse,
+  IEpisodeTelemetryBatchRequest,
   IEpisodeUpdate,
   IEpisodeWatchedResponse,
   IPageableResponse,
@@ -505,6 +507,89 @@ export class Episode {
         query: {
           "release_ids": releaseIds.join(",")
         },
+        ...options,
+      })
+    ).data;
+  }
+
+  /**
+   * Отправить пакет событий телеметрии воспроизведения.
+   *
+   * Токен клиента передаётся в query, если задан.
+   *
+   * @param data - Пакет событий телеметрии.
+   * @param options - Параметры запроса: таймаут, сигнал отмены,
+   * версия API и обработка ошибок.
+   * @returns Ответ API — {@link IResponse}.
+   *
+   * @remarks
+   * Телеметрия отправляется только при явном вызове метода.
+   *
+   * @example
+   * import { Anixart } from "anixartjs";
+   *
+   * const client = new Anixart({ token: "YOUR_ANIXART_TOKEN" });
+   *
+   * const result = await client.endpoints.episode.telemetry(
+   *   { events },
+   *   { timeoutMs: 15_000 },
+   * );
+   * console.log(result.code);
+   */
+  public async telemetry(
+    data: IEpisodeTelemetryBatchRequest,
+    options: IRequestOptions = {},
+  ): Promise<IResponse> {
+    return (
+      await this._client.http.request<IResponse>({
+        path: "/episode/telemetry",
+        method: "POST",
+        auth: { type: "Anixart" },
+        body: {
+          type: "JSON",
+          data,
+        },
+        ...options,
+      })
+    ).data;
+  }
+
+  /**
+   * Получить конфигурацию миниатюр эпизода для предварительного просмотра при перемотке.
+   *
+   * @param releaseId - ID релиза.
+   * @param sourceId - ID источника серий.
+   * @param position - Позиция серии в источнике; значение 0 передаётся без изменений.
+   * @param options - Параметры запроса: таймаут, сигнал отмены, версия API и обработка ошибок.
+   * @returns Конфигурация миниатюр эпизода — {@link IEpisodeStoryboardResponse}.
+   *
+   * @example
+   * import { Anixart } from "anixartjs";
+   *
+   * const client = new Anixart({});
+   *
+   * const releaseId = 123;
+   * const sourceId = 123;
+   * const position = 0;
+   *
+   * const result = await client.endpoints.episode.storyboard(
+   *   releaseId,
+   *   sourceId,
+   *   position,
+   *   { timeoutMs: 15_000 },
+   * );
+   * console.log(result.storyboard);
+   */
+  public async storyboard(
+    releaseId: number,
+    sourceId: number,
+    position: number,
+    options: IRequestOptions = {},
+  ): Promise<IEpisodeStoryboardResponse> {
+    return (
+      await this._client.http.request<IEpisodeStoryboardResponse>({
+        path: `/episode/storyboard/${releaseId}/${sourceId}/${position}`,
+        method: "GET",
         ...options,
       })
     ).data;

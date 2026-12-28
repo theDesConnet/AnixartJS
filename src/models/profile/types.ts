@@ -356,6 +356,13 @@ export interface IBookmarksImportRequest {
   holdOn: number[];
 }
 
+/** Параметры модерационной обработки профиля. */
+export interface IProfileProcessRequest {
+  banReason: string | null;
+  banExpires: number | null;
+  is_banned: boolean;
+}
+
 /** Сводка о привилегиях, спонсорстве и блокировке профиля. */
 export interface IProfileInfoResponse extends IResponse {
   channel_id: number | null;

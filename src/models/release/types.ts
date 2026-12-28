@@ -340,6 +340,25 @@ export interface IWatchedSource {
   positions: number[];
 }
 
+export interface IEpisodeStoryboard {
+  url: string;
+  columns: number;
+  rows: number;
+  first_index: number;
+  index_digits: number;
+  interval_ms: number;
+}
+
+export interface IEpisodeSegment {
+  start: number;
+  end: number;
+  title: string;
+  color: string;
+  auto_skip: string;
+  is_skippable: boolean;
+  segments?: Record<string, IEpisodeSegment> | null;
+}
+
 /** Видео, предлагаемое для добавления к релизу. */
 export interface IReleaseVideoAppealRequest {
     categoryId: number;
@@ -394,11 +413,16 @@ export interface IEpisodeTelemetryEventRequest {
 
   after_refresh: boolean;
   client_ts: number;
+  player_version?: string | null;
 }
 
 /** Пакет событий телеметрии воспроизведения. */
 export interface IEpisodeTelemetryBatchRequest {
   events: IEpisodeTelemetryEventRequest[];
+}
+
+export interface IEpisodeStoryboardResponse extends IResponse {
+  storyboard: IEpisodeStoryboard | null;
 }
 
 /** Одна серия, выбранная методом API. */

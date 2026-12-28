@@ -85,6 +85,9 @@ export interface IToggleResponse {
     yandexAuthAvailable?: boolean;
 
     bulletins?: IBulletin[] | null;
+
+    adTvBlockId?: string | null;
+    swiftPlayerLegacy?: boolean | null;
 }
 
 /** Адреса API и доступные способы авторизации. */

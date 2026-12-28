@@ -90,6 +90,19 @@ export interface ICommonCommentAddRequest extends ICommonCommentEditRequest {
   replyToProfileId?: number | null;
 }
 
+/** Параметры модерационной обработки комментария и его автора. */
+export interface ICommonCommentProcessRequest {
+  message: string;
+  reason: string | null;
+
+  banReason: string | null;
+  banExpires: number | null;
+
+  is_spoiler: boolean;
+  is_deleted: boolean;
+  is_banned: boolean;
+}
+
 /** Созданный комментарий с кодом результата. */
 export interface ICommonCommentAddResponse<
   T extends ICommonComment,

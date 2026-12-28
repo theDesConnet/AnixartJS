@@ -7,7 +7,7 @@
  * ╚══════════════════════════════════════════════════╝
  */
 
-import type { CommonResult } from "../../models";
+import type { CommonResult, ICommonCommentProcessRequest } from "../../models";
 import type { IRequestOptions } from "../../core/http/httpTypes";
 import { Anixart } from "../../core/anixartClient";
 import {
@@ -25,7 +25,7 @@ import {
 } from "../../models";
 
 export class ReleaseComment {
-  public constructor(private readonly _client: Anixart) {}
+  public constructor(private readonly _client: Anixart) { }
 
   /**
    * Добавить комментарий к релизу.
@@ -452,6 +452,62 @@ export class ReleaseComment {
         auth: { type: "Anixart" },
         query: {
           sort: sort,
+        },
+        ...options,
+      })
+    ).data;
+  }
+
+  /**
+   * Выполнить модерационную обработку комментария к релизу.
+   *
+   * Токен клиента передаётся в query.
+   *
+   * @param commentId - ID комментария.
+   * @param data - Данные модерационного действия — {@link ICommonCommentProcessRequest}.
+   * @param options - Параметры запроса: таймаут, сигнал отмены, версия API и обработка ошибок.
+   * @returns Ответ API — {@link IResponse}.
+   *
+   * @remarks
+   * Для выполнения модерационного действия необходимы соответствующие права.
+   *
+   * @example
+   * import { Anixart } from "anixartjs";
+   * import type { ICommonCommentProcessRequest } from "anixartjs";
+   *
+   * const client = new Anixart({ token: "YOUR_ANIXART_TOKEN" });
+   *
+   * const commentId = 123;
+   * const data: ICommonCommentProcessRequest = {
+   *   message: "Текст исходного комментария",
+   *   reason: "Комментарий содержит спойлер",
+   *   banReason: null,
+   *   banExpires: null,
+   *   is_spoiler: true,
+   *   is_deleted: false,
+   *   is_banned: false,
+   * };
+   *
+   * const result = await client.endpoints.releaseComment.process(
+   *   commentId,
+   *   data,
+   *   { timeoutMs: 15_000 },
+   * );
+   * console.log(result.code);
+   */
+  public async process(
+    commentId: number,
+    data: ICommonCommentProcessRequest,
+    options: IRequestOptions = {},
+  ): Promise<IResponse> {
+    return (
+      await this._client.http.request<IResponse>({
+        path: `/release/comment/process/${commentId}`,
+        method: "POST",
+        auth: { type: "Anixart", required: true },
+        body: {
+          type: "JSON",
+          data,
         },
         ...options,
       })

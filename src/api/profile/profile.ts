@@ -7,7 +7,7 @@
  * ╚══════════════════════════════════════════════════╝
  */
 
-import type { CommonResult } from "../../models";
+import type { CommonResult, IProfileProcessRequest } from "../../models";
 import type { IRequestOptions } from "../../core/http/httpTypes";
 import { Anixart } from "../../core/anixartClient";
 import {
@@ -20,7 +20,7 @@ import {
 } from "../../models";
 
 export class Profile {
-  public constructor(private readonly _client: Anixart) {}
+  public constructor(private readonly _client: Anixart) { }
 
   /**
    * Получить страницу истории смены логина профиля.
@@ -161,6 +161,58 @@ export class Profile {
         path: `/profile/social/${id}`,
         method: "GET",
         auth: { type: "Anixart" },
+        ...options,
+      })
+    ).data;
+  }
+
+  /**
+   * Выполнить модерационное действие над профилем.
+   *
+   * Токен клиента передаётся в query.
+   *
+   * @param id - ID профиля.
+   * @param data - Данные модерационного действия — {@link IProfileProcessRequest}.
+   * @param options - Параметры запроса: таймаут, сигнал отмены, версия API и обработка ошибок.
+   * @returns Ответ API — {@link IResponse}.
+   *
+   * @remarks
+   * Для выполнения модерационного действия необходимы соответствующие права.
+   *
+   * @example
+   * import { Anixart } from "anixartjs";
+   * import type { IProfileProcessRequest } from "anixartjs";
+   *
+   * const client = new Anixart({ token: "YOUR_ANIXART_TOKEN" });
+   *
+   * const profileId = 123;
+   * const data: IProfileProcessRequest = {
+   *   banReason: null,
+   *   banExpires: null,
+   *   is_banned: false,
+   * };
+   *
+   * const result = await client.endpoints.profile.process(
+   *   profileId,
+   *   data,
+   *   { timeoutMs: 15_000 },
+   * );
+   * console.log(result.code);
+   */
+  public async process(
+    id: number,
+    data: IProfileProcessRequest,
+    options: IRequestOptions = {},
+  ): Promise<IResponse> {
+    return (
+      await this._client.http.request<IResponse>({
+        path: `/profile/process/${id}`,
+        method: "POST",
+        auth: { type: "Anixart", required: true },
+        body: {
+          type: "JSON",
+          data,
+        },
         ...options,
       })
     ).data;
