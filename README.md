@@ -1,463 +1,183 @@
-> [!WARNING]
-> Проект создан исключительно в ознакомительных целях. Автор осуждает и не поддерживает создание авторегов, ботов для накрутки лайков, спам-ботов и любых других инструментов, направленных на абуз или злоупотребление API Anixart.
-
-> [!IMPORTANT]
-> Новая версия AnixartJS содержит значительные изменения и не полностью совместима с версиями **v0.x**.
->
-> В версии v1.x была переработана структура проекта, изменён публичный API, способы вызова эндпоинтов, авторизации, конфигурации клиента и часть моделей данных.
->
-> Если ваш проект использует старую версию AnixartJS, обновление может потребовать изменений в существующем коде. Перед переходом рекомендуется изучить изменения в новой версии, проверить используемые методы и типы, а также заранее заложить время на миграцию и тестирование.
->
-> Не рекомендуется обновлять AnixartJS в существующем проекте без предварительной проверки совместимости.
-
-<br />
-
 <div align="center">
 
 # AnixartJS
 
-TypeScript-библиотека для работы с API Anixart в Node.js
+Неофициальная TypeScript-библиотека для работы с API Anixart в Node.js
 
-[![npm](https://img.shields.io/npm/v/anixartjs?style=flat-square)](https://www.npmjs.com/package/anixartjs)
-[![jsdelivr](https://data.jsdelivr.com/v1/package/npm/anixartjs/badge)](https://www.jsdelivr.com/package/npm/anixartjs)
-[![license](https://img.shields.io/github/license/theDesConnet/AnixartJS?style=flat-square)](LICENSE)
-[![language](https://img.shields.io/github/languages/top/theDesConnet/AnixartJS?style=flat-square)](https://github.com/theDesConnet/AnixartJS)
-[![issues](https://img.shields.io/github/issues/theDesConnet/AnixartJS?style=flat-square)](https://github.com/theDesConnet/AnixartJS/issues)
+[![Версия npm](https://flat.badgen.net/npm/v/anixartjs)](https://www.npmjs.com/package/anixartjs)
+[![jsDelivr](https://data.jsdelivr.com/v1/package/npm/anixartjs/badge)](https://www.jsdelivr.com/package/npm/anixartjs)
+[![Лицензия](https://img.shields.io/github/license/theDesConnet/AnixartJS?style=flat-square)](LICENSE)
+[![Открытые вопросы](https://flat.badgen.net/github/open-issues/theDesConnet/AnixartJS)](https://github.com/theDesConnet/AnixartJS/issues)
+
+[Документация](https://anixartjs.ds1n.cc/) · [Справочник API](https://anixartjs.ds1n.cc/reference/) · [Примеры](examples/README.md) · [Переход с v0.x](#миграция)
 
 </div>
 
-## О проекте
+> [!IMPORTANT]
+> **AnixartJS v1.x частично несовместима с v0.x.** Перед обновлением проверьте настройки клиента, авторизацию, вызовы методов и типы ответов по [плану миграции](#миграция).
 
-**AnixartJS** — неофициальная TypeScript-библиотека для работы с API Anixart из Node.js.
-
-Основной интерфейс библиотеки построен вокруг класса `Anixart` и набора типизированных групп эндпоинтов в `client.endpoints`.
-
-Библиотека предоставляет доступ к релизам, профилям, каналам, статьям, коллекциям, ленте, уведомлениям, поиску, импорту и экспорту данных, а также другим возможностям API.
+> [!WARNING]
+> Проект создан исключительно в ознакомительных целях. Автор осуждает и не поддерживает создание авторегов, ботов для накрутки лайков, спам-ботов и любых других инструментов, направленных на абуз или злоупотребление API Anixart.
 
 ## Возможности
 
-* типизированный интерфейс для API Anixart;
-* модели ответов и enum'ы для кодов и параметров API;
-* авторизация по логину и паролю;
-* использование уже существующего токена;
-* работа с релизами, профилями, каналами и статьями;
-* работа с коллекциями, комментариями и закладками;
-* поиск, лента, уведомления, импорт и экспорт;
-* настройка таймаута и отмена запросов через `AbortSignal`;
-* выбор версии API для отдельных запросов;
-* управление обработкой ошибок Anixart;
-* `ArticleBuilder` для формирования содержимого статей;
-* парсеры ссылок на поддерживаемые видеосервисы;
-* CommonJS-сборка и декларации типов TypeScript.
+Если знаете только название аниме, начните с `client.endpoints.search.releases()`. Выберите нужный релиз из результатов поиска и передайте его ID в `client.endpoints.release.get(id)`, чтобы получить подробную информацию о нём.
 
-## Установка
-
-```bash
-npm install anixartjs
-```
+Через тот же клиент можно посмотреть расписание выхода серий, добавить релиз в закладки или оставить комментарий.
 
 ## Быстрый старт
 
-### CommonJS
+Установите пакет в проекте Node.js. В него входят сборка CommonJS и декларации типов для TypeScript.
+
+```bash
+npm install anixartjs@1
+```
+
+Сохраните код в `release.cjs`. Скрипт запросит релиз по ID и выведет его название и рейтинг.
 
 ```javascript
-const { Anixart } = require("anixartjs");
-
-const client = new Anixart({});
+const { Anixart, AnixartError, HttpError } = require("anixartjs");
 
 async function main() {
-  const { release } = await client.endpoints.release.get(
-    101,
-    true,
-    true,
-    { timeoutMs: 15_000 }
-  );
+  const client = new Anixart({});
+  const { release } = await client.endpoints.release.get(101);
 
-  console.log(`Релиз: ${release.title_ru}`);
+  console.log(release.title_ru, release.rating);
 }
 
-main().catch(console.error);
+main().catch((error) => {
+  process.exitCode = 1;
+
+  if (error instanceof AnixartError) {
+    console.error("Ошибка Anixart", error.code, error.codeName);
+  } else if (error instanceof HttpError) {
+    console.error("Ошибка HTTP или формата ответа", error.status);
+  } else {
+    console.error(error instanceof Error ? error.message : "Запрос не выполнен");
+  }
+});
+```
+
+Запустите скрипт из папки проекта.
+
+```bash
+node release.cjs
 ```
 
 ### TypeScript
 
-```typescript
-import { Anixart } from "anixartjs";
-
-const client = new Anixart({});
-
-const { profile } = await client.endpoints.profile.get(
-  456,
-  { timeoutMs: 15_000 }
-);
-
-console.log(`Пользователь: ${profile.login}`);
-```
-
-## Инициализация
-
-Клиент создаётся с объектом параметров:
+В этом примере функция возвращает логин пользователя. Вызывающий код может отменить запрос через `AbortController`.
 
 ```typescript
 import { Anixart } from "anixartjs";
 
 const client = new Anixart({});
-```
 
-Можно сразу передать дополнительные настройки:
+export async function getLogin(profileId: number, signal?: AbortSignal) {
+  const options = { timeoutMs: 15_000, signal };
+  const { profile } = await client.endpoints.profile.get(profileId, options);
 
-```typescript
-const client = new Anixart({
-  baseUrl: "https://api.anixsekai.com",
-  token: "your-token",
-  userAgent: "your-user-agent",
-  throwOnAnixartError: true
-});
-```
-
-| Параметр              | Тип       | Описание                                                                       |
-| --------------------- | --------- | ------------------------------------------------------------------------------ |
-| `baseUrl`             | `string`  | Базовый URL API. По умолчанию используется `https://api.anixsekai.com`.        |
-| `token`               | `string`  | Токен для авторизованных запросов.                                             |
-| `userAgent`           | `string`  | Пользовательский `User-Agent` для HTTP-запросов.                               |
-| `throwOnAnixartError` | `boolean` | Выбрасывать `AnixartError` при ошибках, возвращаемых API. По умолчанию `true`. |
-
-### Управление клиентом
-
-Токен можно изменить после создания экземпляра:
-
-```typescript
-client.setToken("your-token");
-```
-
-Удалить токен:
-
-```typescript
-client.setToken(undefined);
-```
-
-Получить или изменить базовый URL:
-
-```typescript
-console.log(client.getBaseUrl());
-
-client.setBaseUrl("https://example.com");
-```
-
-Также библиотека умеет получать актуальный список адресов API:
-
-```typescript
-const endpoints = await Anixart.getEndpointUrls();
-
-console.log(endpoints);
+  return profile.login;
+}
 ```
 
 ## Авторизация
 
-Для входа по логину и паролю используется `client.endpoints.auth.signIn()`.
-
-После успешного входа токен можно получить из `profileToken` и установить в клиент через `setToken()`:
+Если у вас уже есть токен, передайте его при создании клиента. Храните токен и пароль в переменных окружения или хранилище секретов.
 
 ```typescript
 import { Anixart } from "anixartjs";
 
-const client = new Anixart({});
+const token = process.env.ANIXART_TOKEN;
+if (!token) throw new Error("Задайте ANIXART_TOKEN");
 
-const result = await client.endpoints.auth.signIn(
-  {
-    login: "username",
-    password: "password"
-  },
-  {
-    timeoutMs: 15_000
+const client = new Anixart({ token });
+```
+
+Чтобы заменить токен, вызовите `client.setToken(newToken)`. Вызов `client.setToken(undefined)` удаляет токен из клиента. На сервере он остаётся действительным.
+
+<details>
+<summary>Вход по логину и паролю</summary>
+
+Задайте `ANIXART_LOGIN` и `ANIXART_PASSWORD`. Функция вернёт клиент с установленным токеном для дальнейших запросов.
+
+```typescript
+import { Anixart } from "anixartjs";
+
+export async function signIn() {
+  const { ANIXART_LOGIN: login, ANIXART_PASSWORD: password } = process.env;
+  if (!login || !password) {
+    throw new Error("Задайте ANIXART_LOGIN и ANIXART_PASSWORD");
   }
-);
 
-const token = result.profileToken?.token;
-
-if (!token) {
-  throw new Error("Сервер не вернул токен авторизации.");
-}
-
-client.setToken(token);
-
-console.log(`Вход выполнен: ${result.profile.login}`);
-```
-
-Если токен уже известен, его можно передать сразу:
-
-```typescript
-const client = new Anixart({
-  token: "your-token"
-});
-```
-
-> [!IMPORTANT]
-> Не сохраняйте логины, пароли и токены непосредственно в исходном коде. Для приложений и примеров лучше использовать переменные окружения или другое безопасное хранилище конфигурации.
-
-## Работа с эндпоинтами
-
-Основная часть API доступна через `client.endpoints`.
-
-Например:
-
-```typescript
-client.endpoints.auth
-client.endpoints.article
-client.endpoints.channel
-client.endpoints.collection
-client.endpoints.feed
-client.endpoints.notification
-client.endpoints.profile
-client.endpoints.release
-client.endpoints.search
-```
-
-Кроме них доступны специализированные группы для комментариев, друзей, закладок, истории, эпизодов, расписания, настроек профиля, импорта, экспорта и других частей API.
-
-## Примеры использования
-
-<details>
-<summary>Получить релиз по ID</summary>
-
-```typescript
-const { release } = await client.endpoints.release.get(
-  101,
-  true,
-  true,
-  { timeoutMs: 15_000 }
-);
-
-console.log(`ID: ${release.id}`);
-console.log(`Название: ${release.title_ru}`);
-console.log(`Рейтинг: ${release.rating}`);
-```
-
-</details>
-
-<details>
-<summary>Получить случайный релиз</summary>
-
-```typescript
-const { release } = await client.endpoints.release.random(
-  true,
-  { timeoutMs: 15_000 }
-);
-
-console.log(`Случайный релиз: ${release.title_ru}`);
-```
-
-</details>
-
-<details>
-<summary>Получить профиль пользователя</summary>
-
-```typescript
-const { profile } = await client.endpoints.profile.get(
-  456,
-  { timeoutMs: 15_000 }
-);
-
-console.log(`ID: ${profile.id}`);
-console.log(`Пользователь: ${profile.login}`);
-```
-
-</details>
-
-<details>
-<summary>Использовать токен</summary>
-
-```typescript
-const client = new Anixart({
-  token: process.env.ANIXART_TOKEN
-});
-```
-
-Токен также можно установить позднее:
-
-```typescript
-client.setToken(process.env.ANIXART_TOKEN);
-```
-
-</details>
-
-<details>
-<summary>Установить таймаут запроса</summary>
-
-```typescript
-const { profile } = await client.endpoints.profile.get(
-  456,
-  {
-    timeoutMs: 15_000
-  }
-);
-```
-
-</details>
-
-<details>
-<summary>Отменить запрос</summary>
-
-```typescript
-const controller = new AbortController();
-
-const request = client.endpoints.profile.get(
-  456,
-  {
-    signal: controller.signal,
-    timeoutMs: 15_000
-  }
-);
-
-controller.abort();
-
-await request;
-```
-
-</details>
-
-## Параметры запросов
-
-Большинство методов принимают объект параметров запроса последним аргументом:
-
-```typescript
-const options = {
-  timeoutMs: 15_000,
-  signal: controller.signal,
-  apiVersion: 2,
-  throwOnAnixartError: true
-};
-```
-
-| Параметр              | Тип           | Описание                                                        |
-| --------------------- | ------------- | --------------------------------------------------------------- |
-| `timeoutMs`           | `number`      | Максимальное время выполнения запроса в миллисекундах.          |
-| `signal`              | `AbortSignal` | Сигнал для отмены запроса.                                      |
-| `apiVersion`          | `number`      | Версия API для конкретного запроса.                             |
-| `throwOnAnixartError` | `boolean`     | Управляет выбрасыванием ошибок Anixart для конкретного запроса. |
-
-Не все версии API возвращают ответы одинаковой структуры, поэтому при использовании `apiVersion` учитывайте тип ответа конкретного эндпоинта.
-
-## Обработка ошибок
-
-AnixartJS экспортирует отдельные классы для ошибок API и HTTP:
-
-```typescript
-import {
-  Anixart,
-  AnixartError,
-  HttpError
-} from "anixartjs";
-
-const client = new Anixart({});
-
-try {
-  const { profile } = await client.endpoints.profile.get(
-    456,
+  const client = new Anixart({});
+  const { profileToken } = await client.endpoints.auth.signIn(
+    { login, password },
     { timeoutMs: 15_000 }
   );
 
-  console.log(profile.login);
-} catch (error) {
-  if (error instanceof AnixartError) {
-    console.error(
-      `Ошибка Anixart: ${error.code} (${error.codeName})`
-    );
-    return;
+  if (!profileToken?.token) {
+    throw new Error("Anixart не вернул токен авторизации");
   }
 
-  if (error instanceof HttpError) {
-    console.error(`HTTP-ошибка: ${error.status}`);
-    return;
-  }
-
-  if (error instanceof Error && error.name === "AbortError") {
-    console.error("Запрос отменён.");
-    return;
-  }
-
-  if (error instanceof Error && error.name === "TimeoutError") {
-    console.error("Истёк таймаут запроса.");
-    return;
-  }
-
-  throw error;
+  client.setToken(profileToken.token);
+  return client;
 }
 ```
 
-## Дополнительные возможности
+</details>
 
-### ArticleBuilder
+## Настройки клиента и запросов
 
-В библиотеку входит `ArticleBuilder`, предназначенный для формирования содержимого статей.
+Передайте общие настройки в `new Anixart({ ... })`. Большинство методов принимают настройки отдельного запроса последним аргументом.
 
-Подробный пример:
+| Параметр | Где задаётся | Назначение |
+| --- | --- | --- |
+| `baseUrl` | Клиент | Базовый адрес API. По умолчанию `https://api.anixsekai.com` |
+| `token` | Клиент | Токен аккаунта |
+| `userAgent` | Клиент | Значение HTTP-заголовка `User-Agent` |
+| `timeoutMs` | Запрос | Время ожидания в миллисекундах |
+| `signal` | Запрос | Сигнал отмены от `AbortController` |
+| `apiVersion` | Запрос | Версия API. От неё может зависеть структура ответа |
+| `throwOnAnixartError` | Клиент или запрос | Выбрасывать `AnixartError` при ошибке API. По умолчанию `true` |
 
-[docs/examples/article-builder.md](docs/examples/article-builder.md)
+Текущий адрес API можно получить через `client.getBaseUrl()` и изменить через `client.setBaseUrl(url)`. Метод `Anixart.getEndpointUrls()` возвращает список адресов API.
 
-Пример создания статьи:
+При `throwOnAnixartError: false` проверяйте код ответа Anixart самостоятельно. Сетевые ошибки, ошибки HTTP, отмену запроса (`AbortError`) и превышение времени ожидания (`TimeoutError`) по-прежнему нужно обрабатывать отдельно.
 
-[docs/examples/create-article.md](docs/examples/create-article.md)
+## Документация и примеры
 
-### Парсеры ссылок
+| Задача | Руководство | Пример в репозитории |
+| --- | --- | --- |
+| Найти релиз по названию | [Поиск релизов](https://anixartjs.ds1n.cc/examples/search.html) | [searchReleases.js](examples/searchReleases.js) |
+| Войти в аккаунт | [Авторизация](https://anixartjs.ds1n.cc/guide/authentication.html) | [signIn.js](examples/signIn.js) |
+| Ограничить время запроса или отменить его | [Параметры запросов](https://anixartjs.ds1n.cc/guide/requests.html) | [getProfile.js](examples/getProfile.js) |
+| Получить несколько страниц закладок | [Пагинация](https://anixartjs.ds1n.cc/guide/pagination.html) | [getBookmarks.js](examples/getBookmarks.js) |
+| Подготовить и опубликовать статью | [ArticleBuilder](https://anixartjs.ds1n.cc/examples/article-builder.html) · [Публикация](https://anixartjs.ds1n.cc/examples/create-article.html) | [createArticle.js](examples/createArticle.js) |
+| Разобрать ссылку на видео | [Парсеры ссылок](https://anixartjs.ds1n.cc/examples/parsers.html) | [linkParser.js](examples/linkParser.js) |
 
-AnixartJS также экспортирует парсеры ссылок для поддерживаемых источников видео.
+[Первый запрос](https://anixartjs.ds1n.cc/guide/getting-started.html) · [Обработка ошибок](https://anixartjs.ds1n.cc/guide/errors.html) · [Все классы и типы](https://anixartjs.ds1n.cc/reference/)
 
-Подробнее:
+## Миграция
 
-[docs/examples/parsers.md](docs/examples/parsers.md)
+Если проект использует **v0.x**, обновите зависимость до **v1.x** в отдельной ветке.
 
-## Примеры
+1. Перенесите настройки клиента в объект, который принимает конструктор `Anixart`.
+2. Найдите используемые методы в `client.endpoints`. Сверьте порядок аргументов с декларациями типов установленной версии.
+3. Проверьте авторизацию. После `auth.signIn()` извлеките `profileToken.token` из ответа и передайте его в `client.setToken()`.
+4. Сверьте поля ответов с моделями v1.x. Проверьте места, где код читает данные из ответа или обрабатывает ошибки API.
+5. Запустите сборку и тесты приложения. Проверьте вход, запрос с токеном и поведение приложения при ошибке API.
 
-В директории [`examples`](examples) находятся готовые запускаемые примеры:
+## Проекты на AnixartJS
 
-* [`signIn.js`](examples/signIn.js) — авторизация и установка токена;
-* [`searchReleases.js`](examples/searchReleases.js) — поиск релизов;
-* [`getProfile.js`](examples/getProfile.js) — получение профиля, таймаут и отмена запроса;
-* [`getBookmarks.js`](examples/getBookmarks.js) — работа с закладками и пагинацией;
-* [`createArticle.js`](examples/createArticle.js) — создание статьи;
-* [`linkParser.js`](examples/linkParser.js) — работа с парсерами ссылок.
-
-Подробности находятся в [`examples/README.md`](examples/README.md).
-
-## Документация
-
-Расширенная документация находится в директории [`docs`](docs).
-
-Основные разделы:
-
-* [Начало работы](docs/guide/getting-started.md)
-* [Аутентификация](docs/guide/authentication.md)
-* [Запросы](docs/guide/requests.md)
-* [Обработка ошибок](docs/guide/errors.md)
-* [Пагинация](docs/guide/pagination.md)
-* [Примеры](docs/examples)
-* [Справочник API](docs/reference)
-
-Документация построена на VitePress, а справочник API генерируется с помощью TypeDoc.
-
-## Проекты, использующие AnixartJS
-
-| Проект                                             | Описание                                                                      |
-| -------------------------------------------------- | ----------------------------------------------------------------------------- |
-| [AniDesk](https://github.com/theDesConnet/AniDesk) | Неофициальный десктоп-клиент Anixart.                                         |
-| [AnixApp](https://github.com/Maks1mio/anixapp)     | Неофициальное приложение Anixart для ПК с функционалом совместного просмотра. |
+- [AniDesk](https://github.com/theDesConnet/AniDesk) — неофициальный десктоп-клиент Anixart.
+- [AnixApp](https://github.com/Maks1mio/anixapp) — приложение для ПК с поддержкой совместного просмотра.
 
 ## Вклад в проект
 
-Вклад в развитие AnixartJS приветствуется.
+Сообщить об ошибке или предложить улучшение можно в [Issues](https://github.com/theDesConnet/AnixartJS/issues). При описании ошибки укажите версии Node.js и AnixartJS и приложите минимальный пример без токенов и паролей.
 
-Вы можете:
-
-* сообщить об ошибке через [Issues](https://github.com/theDesConnet/AnixartJS/issues);
-* предложить улучшение;
-* добавить или обновить эндпоинт;
-* исправить типы или модели;
-* улучшить документацию;
-* добавить пример;
-* отправить pull request.
-
-Перед отправкой изменений рекомендуется проверить сборку и типы:
+Перед отправкой pull request проверьте сборку и типы из корня репозитория.
 
 ```bash
 npm install
@@ -467,14 +187,4 @@ npm run test:typecheck
 
 ## Лицензия
 
-Проект распространяется под лицензией **GPL-2.0**.
-
-Подробности находятся в файле [LICENSE](LICENSE).
-
----
-
-<div align="center">
-
-Если у вас есть вопросы, предложения или вы нашли проблему, откройте [issue](https://github.com/theDesConnet/AnixartJS/issues).
-
-</div>
+[GPL-2.0](LICENSE)
