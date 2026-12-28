@@ -204,6 +204,7 @@ export interface IEpisode {
   iframe: boolean;
   is_filler: boolean;
   is_watched: boolean;
+  segments?: Record<string, IEpisodeSegment> | null;
 }
 
 /** Серия в уведомлении: название, релиз и источник. */
@@ -356,7 +357,6 @@ export interface IEpisodeSegment {
   color: string;
   auto_skip: string;
   is_skippable: boolean;
-  segments?: Record<string, IEpisodeSegment> | null;
 }
 
 /** Видео, предлагаемое для добавления к релизу. */
