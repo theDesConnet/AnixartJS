@@ -1,6 +1,6 @@
 {
   "name": "anixartjs",
-  "version": "1.4.1",
+  "version": "1.5.0",
   "description": "Anixart API Wrapper for NodeJS",
   "type": "commonjs",
   "main": "dist/index.js",
